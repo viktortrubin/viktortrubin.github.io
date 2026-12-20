@@ -335,7 +335,7 @@ html{--paper:#f8f6ef}
 <body>
 
 <header id="top">
-  <div class="identity">Художник<br>Муралист</div>
+  <button class="identity" title="Рисовать кистью" aria-label="Художник, муралист. Открыть кисть">Художник<br>Муралист</button>
   <nav aria-label="Меню">
     <a href="#about">Обо мне</a><a href="#works">Работы</a><a href="#paintings">Картины</a><a href="#services">Услуги</a><a href="#contact">Контакты</a>
   </nav>
@@ -744,5 +744,89 @@ $('.slides').ontouchend=e=>{
   start=null;
   if(Math.abs(dx)>Math.max(40,Math.abs(dy))) step(dx<0?1:-1);
 };
+</script>
+<style>
+button.identity:hover{color:var(--blue);text-decoration:none}
+button.identity:hover:before{transform:rotate(-9deg) skewX(-24deg)}
+html.inking{overflow:hidden;overscroll-behavior:none}
+#ink:not([hidden]){position:fixed;inset:0;z-index:500;background:#fff2;user-select:none;-webkit-user-select:none}
+#ink .sheet{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#ink .tools{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;padding:5px 8px;gap:2px;background:#faf8f1;color:#141418;box-shadow:0 3px 22px #1112;border:1px solid #18184430;border-radius:32px}
+#ink button{display:grid;place-items:center;width:clamp(36px,12vw,46px);height:44px;border-radius:50%}
+#ink button:disabled{opacity:.28;cursor:default}
+#ink button:hover:not(:disabled){background:#2525900d}
+#ink button i{border-radius:50%;width:21px;height:21px;background:var(--c)}
+#ink [aria-pressed=true] i{outline:1.5px solid currentColor;outline-offset:3px}
+#ink .tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#ink .hint{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:var(--blue);color:white;font-size:15px;white-space:nowrap;padding:7px 13px;border-radius:20px;pointer-events:none}
+</style>
+<div id="ink" hidden role="dialog" aria-modal="true" aria-label="Каллиграфическая кисть">
+<svg class="sheet" aria-label="Рисуйте мышью или пальцем"></svg>
+<div class="tools">
+<span class="hint">Попробуйте нарисовать букву</span>
+<button style="--c:#2020b7" aria-label="Синий" aria-pressed="true"><i></i></button>
+<button style="--c:#ee422e" aria-label="Красный" aria-pressed="false"><i></i></button>
+<button style="--c:#121216" aria-label="Чёрный" aria-pressed="false"><i></i></button>
+<button id="undoInk" aria-label="Отменить мазок"><svg viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg></button>
+<button id="clearInk" aria-label="Очистить"><svg viewBox="0 0 24 24"><path d="M3 7h18M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg></button>
+<button id="exitInk" aria-label="Выйти из режима рисования"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</div></div>
+<script>
+(()=>{
+const root=document.querySelector('#ink'),open=document.querySelector('button.identity'),canvas=root.querySelector('.sheet'),tools=[...root.querySelectorAll('button')],colors=tools.slice(0,3),[undo,clear,exit]=tools.slice(3);
+let color=colors[0],strokes=[],active=null,id=null,w,h;
+for(const btn of tools)btn.title=btn.ariaLabel||btn.getAttribute('aria-label');
+for(const btn of colors)btn.onclick=()=>{color=btn;colors.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))};
+function draw(line,i){
+ const [x,y,r]=line.points[i], [a,b,s]=line.points[i-1]||[x,y,r];
+ const path=document.createElementNS(canvas.namespaceURI,'path');
+ const u=.752,v=-.66;
+ path.setAttribute('d',`M${a-u*s} ${b-v*s} L${a+u*s} ${b+v*s} L${x+u*r} ${y+v*r} L${x-u*r} ${y-v*r} Z`);
+ path.setAttribute('stroke-width',.36*r);
+ path.setAttribute('stroke-linejoin','round');
+ line.group.append(path)
+}
+function refresh(){
+ canvas.replaceChildren(...strokes.map(l=>l.group));
+ undo.disabled=clear.disabled=!strokes.length
+}
+function resize(){
+ if(root.hidden)return;
+ w=canvas.clientWidth;h=canvas.clientHeight;refresh()
+}
+function point(e){
+ const p=active.points,prev=p[p.length-1],x=e.clientX,y=e.clientY;
+ const base=Math.min(19,w*.032),speed=prev?Math.hypot(x-prev[0],y-prev[1])/Math.max(1,e.timeStamp-prev[3]):0;
+ const target=base*(e.pointerType==='pen'? .2+e.pressure : .38+.74/(1+speed));
+ p.push([x,y,prev?prev[2]*.75+target*.25:target*.56,e.timeStamp]);draw(active,p.length-1)
+}
+canvas.onpointerdown=e=>{
+ if(active||e.button!==0)return;
+ id=e.pointerId;canvas.setPointerCapture(id);active={color:color.style.getPropertyValue('--c'),points:[]};active.group=document.createElementNS(canvas.namespaceURI,'g');
+ active.group.setAttribute('fill',active.color);active.group.setAttribute('stroke',active.color);
+ canvas.append(active.group);strokes.push(active);
+ root.querySelector('.hint').hidden=true;undo.disabled=clear.disabled=false;point(e)
+};
+canvas.onpointermove=e=>{if(active&&id===e.pointerId)for(const sample of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])point(sample)};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(id===e.pointerId)active=null};
+undo.onclick=()=>{active=null;strokes.pop();refresh()};
+clear.onclick=()=>{active=null;strokes=[];refresh()};
+open.onclick=()=>{
+ root.hidden=false;document.documentElement.classList.add('inking');root.querySelector('.hint').hidden=false;resize();color.focus({preventScroll:true})
+};
+exit.onclick=()=>{
+ active=null;strokes=[];root.hidden=true;canvas.replaceChildren();document.documentElement.classList.remove('inking');open.focus({preventScroll:true})
+};
+window.addEventListener('resize',resize);
+document.addEventListener('keydown',e=>{
+ if(root.hidden)return;
+ if(e.key==='Escape')exit.click();
+ if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();undo.click()}
+ if(e.key==='Tab'){
+ const list=tools.filter(b=>!b.disabled),idx=list.indexOf(document.activeElement);
+ e.preventDefault();list[(idx+(e.shiftKey?-1:1)+list.length)%list.length].focus()
+ }
+})
+})();
 </script>
 </body></html>
