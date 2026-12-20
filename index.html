@@ -296,6 +296,36 @@ html{--paper:#f8f6ef}
   #paintings .print{font-size:17.1vw}
   #about .bio>div+div{margin-top:1em}
 }
+
+/* About spread */
+#about{grid-template-columns:1fr 1.04fr;gap:0;padding:5vw 0}
+#about .intro{padding-right:4vw}
+#about .essay{border-left:var(--rule);padding-left:4vw}
+#about h2{font-size:clamp(50px,5.7vw,138px);font-weight:500;line-height:1;letter-spacing:-.055em;text-transform:uppercase;margin:0 0 .42em}
+#about h2 span{font:italic 1.48em/.86 'Times New Roman',serif;color:var(--blue);letter-spacing:-.045em}
+#about .lead{font-size:clamp(22px,1.9vw,44px);line-height:1.12;letter-spacing:-.035em;margin:0 0 1em;max-width:27em}
+#about .facts{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+#about .facts p,.essay p:first-child{margin:0}
+#about .album{margin:2vw 0 1vw}
+#about .slides{aspect-ratio:1.37}
+#about .slides>div{gap:2%}
+#about .slides>div:first-child img:first-child{flex:1.16;height:96%}
+#about .slides>div:first-child img+img{height:83%;align-self:end}
+#about .essay p:first-child{margin-top:0;font-size:clamp(20px,1.62vw,38px);line-height:1.2;letter-spacing:-.026em}
+#about .essay .studio{float:right;contain:none;width:44%;height:auto;aspect-ratio:3/4;margin:0 0 1em 5%}
+#about .essay .detail{float:left;width:35%;aspect-ratio:1.2;object-fit:cover;margin:.3em 5% .6em 0}
+#about .essay p:last-child{clear:both;font-size:clamp(21px,1.75vw,39px);line-height:1.18;color:var(--blue);letter-spacing:-.03em;margin:1.2em 0 0}
+@media(max-width:980px){
+ #about{grid-template-columns:1fr;gap:32px;padding:48px 0}
+ #about .intro,#about .essay{padding:0;border:0}
+ #about .album{margin:24px auto 10px;max-width:560px}
+ #about .facts{gap:20px}
+}
+@media(max-width:560px){
+ #about .facts{grid-template-columns:1fr;gap:12px}
+ #about .essay .studio{width:46%;aspect-ratio:2/3}
+ #about .essay .detail{width:41%;aspect-ratio:1}
+}
 </style>
 <body>
 
@@ -334,21 +364,10 @@ html{--paper:#f8f6ef}
 
 <main>
 <section id="about" aria-labelledby="about-title">
-  <div class="bio">
-    <h2 id="about-title">Обо мне</h2>
-    <div><p>Я художник, работающий в области публичного искусства, а также в формате авторских объектов и произведений малого масштаба.</p>
-    <p>В центре практики мурал-арта — исследование территории как основы художественного высказывания: истории места, архитектурного контекста, локальных производственных и культурных процессов.</p></div>
-    <div>
-    <p>Для меня важно, чтобы визуальный образ не был внешне наложен на среду, а рождался из анализа и наблюдения, соединяя фактическую достоверность и метафорический язык.</p>
-    <p>Значимым этапом моей практики была работа с каллиграфией, сформировавшая внимание к ритму, структуре и пластике формы. Сегодня интерес к этим вещам развивается в сторону более ясных и визуально считываемых решений.</p>
-    </div>
-    <div class="statement">
-      <img loading="lazy" src="97.jpg" alt="Виктор выводит знак кистью">
-      <p>В своих проектах я работаю с тем, как искусство может выявлять внутреннюю логику места и переводить ее в цельный художественный образ.</p>
-    </div>
-  </div>
-  <img class="studio" loading="lazy" src="studio.jpg" alt="Виктор за работой над росписью «Присутствие»">
-  <div class="profile">
+  <div class="intro">
+    <h2 id="about-title"><span>О</span>бо мне</h2>
+    <p class="lead">Многопрофильный художник, каллиграф и муралист из Петрозаводска</p>
+    <div class="facts"><p>Резидент международной онлайн-галереи Calligramer. Участник и победитель выставок, всероссийских проектов и открытых конкурсов.</p><p>Участвую в фестивалях муралов и сотрудничаю с культурными и молодёжными организациями.</p></div>
     <figure class="album" aria-label="Фотографии Виктора">
       <div class="slides" aria-live="polite">
         <div>
@@ -363,15 +382,18 @@ html{--paper:#f8f6ef}
         <button class="next" aria-label="Следующий кадр"><svg aria-hidden="true" width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10H34M25 1l9 9-9 9"/></svg></button>
       </div>
     </figure>
-    <div>
-      <h3>Виктор Трубин</h3>
-      <span class="profile-role">Многопрофильный художник, каллиграф и муралист из Петрозаводска</span>
-      <p>Резидент международной онлайн-галереи Calligramer. Участник и победитель выставок, всероссийских проектов и открытых конкурсов.</p>
-      <p>Участвую в фестивалях муралов и сотрудничаю с культурными и молодёжными организациями.</p>
-      <div class="profile-links">
+    <div class="profile-links">
         <a class="cta" href="https://t.me/tvoycalligrapher">Мой Telegram-канал</a>
       </div>
-    </div>
+  </div>
+  <div class="essay">
+    <p>Я художник, работающий в области публичного искусства, а также в формате авторских объектов и произведений малого масштаба.</p>
+    <img class="studio" loading="lazy" src="studio.jpg" alt="Виктор за работой над росписью «Присутствие»">
+    <p>В центре практики мурал-арта — исследование территории как основы художественного высказывания: истории места, архитектурного контекста, локальных производственных и культурных процессов.</p>
+    <p>Для меня важно, чтобы визуальный образ не был внешне наложен на среду, а рождался из анализа и наблюдения, соединяя фактическую достоверность и метафорический язык.</p>
+    <img class="detail" loading="lazy" src="97.jpg" alt="Виктор выводит знак кистью">
+    <p>Значимым этапом моей практики была работа с каллиграфией, сформировавшая внимание к ритму, структуре и пластике формы. Сегодня интерес к этим вещам развивается в сторону более ясных и визуально считываемых решений.</p>
+    <p>В своих проектах я работаю с тем, как искусство может выявлять внутреннюю логику места и переводить ее в цельный художественный образ.</p>
   </div>
 </section>
 
